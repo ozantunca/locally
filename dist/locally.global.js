@@ -593,7 +593,7 @@ var Locally = (() => {
     Store: () => Locally
   });
   var import_ms = __toESM(require_ms());
-  var lzstring = __toESM(require_lz_string());
+  var import_lz_string = __toESM(require_lz_string());
   var ls = typeof window !== "undefined" ? window.localStorage : null;
   if (!ls) {
     const memoryStorage = {
@@ -656,7 +656,7 @@ var Locally = (() => {
       _config = {};
       _rebuildConfig();
     } else {
-      const deconfig = lzstring.decompressFromUTF16(configStr);
+      const deconfig = import_lz_string.default.decompressFromUTF16(configStr);
       try {
         _config = JSON.parse(deconfig || configStr);
       } catch (e) {
@@ -701,7 +701,7 @@ var Locally = (() => {
     _config[key2].t = res.type;
     if (opts.compress || _compressAll) {
       _config[key2].c = 1;
-      value2 = lzstring.compressToUTF16(value2.toString());
+      value2 = import_lz_string.default.compressToUTF16(String(value2));
     }
     const keyStr = String(key2);
     const valueStr = String(value2);
@@ -761,7 +761,7 @@ var Locally = (() => {
     }
   }
   function _saveConfig() {
-    ls.setItem("locally-config", lzstring.compressToUTF16(JSON.stringify(_config)));
+    ls.setItem("locally-config", import_lz_string.default.compressToUTF16(JSON.stringify(_config)));
     return true;
   }
   function _get(key) {
@@ -773,7 +773,7 @@ var Locally = (() => {
       return null;
     }
     let temp;
-    let value = _config[key].c ? lzstring.decompressFromUTF16(ls.getItem(key) || "") : ls.getItem(key);
+    let value = _config[key].c ? import_lz_string.default.decompressFromUTF16(ls.getItem(key) || "") : ls.getItem(key);
     switch (_config[key].t) {
       case "o":
         try {
@@ -783,8 +783,11 @@ var Locally = (() => {
         return value;
       case "d":
         return new Date(parseInt(value, 10));
-      case "r":
-        return new RegExp(value.substring(1, value.length - 1));
+      case "r": {
+        const pattern = value;
+        const end = pattern.lastIndexOf("/");
+        return new RegExp(pattern.slice(1, end), pattern.slice(end + 1));
+      }
       case "f":
         eval("temp = " + value);
         return temp;
@@ -825,6 +828,13 @@ var Locally = (() => {
         type = "b";
         break;
       case "string":
+        if (value2 === "null" || value2 === "undefined") {
+          value2 = JSON.stringify(value2);
+          type = "o";
+        } else {
+          type = "s";
+        }
+        break;
       default:
         type = "s";
     }
@@ -842,10 +852,10 @@ var Locally = (() => {
       _config[_keys[l]] = _config[_keys[l]] || {};
       if (_compressAll && !_config[_keys[l]].c) {
         _config[_keys[l]].c = 1;
-        ls.setItem(_keys[l], lzstring.compressToUTF16(ls.getItem(_keys[l]) || ""));
+        ls.setItem(_keys[l], import_lz_string.default.compressToUTF16(ls.getItem(_keys[l]) || ""));
       } else if (!_compressAll && _config[_keys[l]].c) {
         delete _config[_keys[l]].c;
-        ls.setItem(_keys[l], lzstring.decompressFromUTF16(ls.getItem(_keys[l]) || "") || "");
+        ls.setItem(_keys[l], import_lz_string.default.decompressFromUTF16(ls.getItem(_keys[l]) || "") || "");
       }
       if (_config[_keys[l]].ttl) {
         const remaining = _config[_keys[l]].ttl - Date.now();

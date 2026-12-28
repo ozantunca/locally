@@ -219,6 +219,23 @@ function runTests() {
                 }, 1000);
             });
         }
+        it('should preserve regular expression patterns and flags', function () {
+            for (var _i = 0, _a = [/abc/gi, /\d+\/\d+/g, /plain/]; _i < _a.length; _i++) {
+                var pattern = _a[_i];
+                store.set('pattern', pattern);
+                var result = store.get('pattern');
+                assert.strictEqual(result.toString(), pattern.toString());
+                store.remove('pattern');
+            }
+        });
+        it('should distinguish literal strings from null and undefined', function () {
+            for (var _i = 0, _a = ['null', 'undefined', null, undefined]; _i < _a.length; _i++) {
+                var value = _a[_i];
+                store.set('literal', value);
+                assert.strictEqual(store.get('literal'), value);
+                store.remove('literal');
+            }
+        });
         it('should be able to store falsy values', function () {
             store.set('falsy1', null);
             store.set('falsy2', undefined);

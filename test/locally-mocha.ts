@@ -314,6 +314,23 @@ function runTests() {
       });
     }
 
+    it('should preserve regular expression patterns and flags', function () {
+      for (const pattern of [/abc/gi, /\d+\/\d+/g, /plain/]) {
+        store.set('pattern', pattern);
+        const result = store.get('pattern') as RegExp;
+        assert.strictEqual(result.toString(), pattern.toString());
+        store.remove('pattern');
+      }
+    });
+
+    it('should distinguish literal strings from null and undefined', function () {
+      for (const value of ['null', 'undefined', null, undefined]) {
+        store.set('literal', value);
+        assert.strictEqual(store.get('literal'), value);
+        store.remove('literal');
+      }
+    });
+
     it('should be able to store falsy values', function () {
       store.set('falsy1', null);
       store.set('falsy2', undefined);

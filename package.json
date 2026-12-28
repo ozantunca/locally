@@ -69,7 +69,7 @@
     "build": "tsup",
     "build:browsertest": "tsc -p tsconfig.browser-test.json",
     "pretest": "npm run build && npm run build:browsertest",
-    "test": "mocha --require ts-node/register test/node-mocha.ts --exit && mocha --require ts-node/register test/node-mocha.ts --mode=dist --exit && mocha --require ts-node/register test/node-mocha.ts --mode=light --exit",
+    "test": "mocha --require ts-node/register test/node-mocha.ts --exit && mocha --require ts-node/register test/node-mocha.ts --mode=dist --exit && mocha --require ts-node/register test/node-mocha.ts --mode=light --exit && mocha test/esm.mjs",
     "simpletest": "mocha --require ts-node/register test/node-mocha.ts --exit",
     "lighttest": "mocha --require ts-node/register test/node-mocha.ts --mode=light --exit",
     "preversion": "npm test",
