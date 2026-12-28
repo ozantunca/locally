@@ -1,5 +1,5 @@
 import ms from 'ms';
-import * as lzstring from 'lz-string';
+import lzstring from 'lz-string';
 
 interface StorageLike {
   setItem(id: string, val: string): string;
@@ -171,7 +171,7 @@ Locally.prototype.set = function (
 
   if (opts.compress || _compressAll) {
     _config[key]!.c = 1;
-    value = lzstring.compressToUTF16((value as string).toString());
+    value = lzstring.compressToUTF16(String(value));
   }
 
   const keyStr = String(key);
@@ -284,8 +284,11 @@ function _get(key: string): unknown {
     case 'd':
       return new Date(parseInt(value as string, 10));
 
-    case 'r':
-      return new RegExp((value as string).substring(1, (value as string).length - 1));
+    case 'r': {
+      const pattern = value as string;
+      const end = pattern.lastIndexOf('/');
+      return new RegExp(pattern.slice(1, end), pattern.slice(end + 1));
+    }
 
     case 'f':
       eval('temp = ' + value);
@@ -336,6 +339,15 @@ function _getType(value: unknown): TypeResult {
       break;
 
     case 'string':
+      // Legacy 's' entries use these two strings as nullish sentinels.
+      if (value === 'null' || value === 'undefined') {
+        value = JSON.stringify(value);
+        type = 'o';
+      } else {
+        type = 's';
+      }
+      break;
+
     default:
       type = 's';
   }

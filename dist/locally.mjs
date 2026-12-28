@@ -1,6 +1,6 @@
 // src/locally.ts
 import ms from "ms";
-import * as lzstring from "lz-string";
+import lzstring from "lz-string";
 var ls = typeof window !== "undefined" ? window.localStorage : null;
 if (!ls) {
   const memoryStorage = {
@@ -108,7 +108,7 @@ Locally.prototype.set = function(key2, value2, options) {
   _config[key2].t = res.type;
   if (opts.compress || _compressAll) {
     _config[key2].c = 1;
-    value2 = lzstring.compressToUTF16(value2.toString());
+    value2 = lzstring.compressToUTF16(String(value2));
   }
   const keyStr = String(key2);
   const valueStr = String(value2);
@@ -190,8 +190,11 @@ function _get(key) {
       return value;
     case "d":
       return new Date(parseInt(value, 10));
-    case "r":
-      return new RegExp(value.substring(1, value.length - 1));
+    case "r": {
+      const pattern = value;
+      const end = pattern.lastIndexOf("/");
+      return new RegExp(pattern.slice(1, end), pattern.slice(end + 1));
+    }
     case "f":
       eval("temp = " + value);
       return temp;
@@ -232,6 +235,13 @@ function _getType(value2) {
       type = "b";
       break;
     case "string":
+      if (value2 === "null" || value2 === "undefined") {
+        value2 = JSON.stringify(value2);
+        type = "o";
+      } else {
+        type = "s";
+      }
+      break;
     default:
       type = "s";
   }

@@ -185,8 +185,11 @@ function _get(key) {
       return null;
     case "d":
       return new Date(parseInt(value, 10));
-    case "r":
-      return new RegExp(value.substring(1, value.length - 1));
+    case "r": {
+      const pattern = value;
+      const end = pattern.lastIndexOf("/");
+      return new RegExp(pattern.slice(1, end), pattern.slice(end + 1));
+    }
     case "f":
       eval("temp = " + value);
       return temp;
@@ -227,6 +230,13 @@ function _getType(value2) {
       type = "b";
       break;
     case "string":
+      if (value2 === "null" || value2 === "undefined") {
+        value2 = JSON.stringify(value2);
+        type = "o";
+      } else {
+        type = "s";
+      }
+      break;
     default:
       type = "s";
   }
